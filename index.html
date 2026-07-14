@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance Register — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #f1e9d2;
+    --paper-dark: #e8dcb8;
+    --line: #cdbf94;
+    --margin-red: #a03a2c;
+    --ink: #202a3d;
+    --ink-soft: #55607a;
+    --green: #2f6e44;
+    --green-deep: #1f4a2f;
+    --red: #a13333;
+    --red-deep: #6e1f1f;
+    --gold: #a9791f;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin:0; padding:0;
+    background: #d8cca0;
+    font-family: 'Inter', sans-serif;
+    color: var(--ink);
+  }
+  body{
+    min-height:100vh;
+    padding: 32px 16px 80px;
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,0.15), transparent 40%);
+  }
+  .sheet{
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--paper);
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px);
+    background-size: 100% 38px;
+    background-position: 0 118px;
+    border: 1px solid #b9ab7c;
+    box-shadow: 0 20px 50px rgba(40,30,10,0.35), 0 2px 0 #fff inset;
+    position: relative;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .sheet::before{
+    content:"";
+    position:absolute; top:0; bottom:0; left: 64px;
+    width: 2px;
+    background: var(--margin-red);
+    opacity:0.55;
+  }
+  .sheet::after{
+    content:"";
+    position:absolute; top:0; bottom:0; left: 70px;
+    width: 1px;
+    background: var(--margin-red);
+    opacity:0.25;
+  }
+
+  header{
+    padding: 26px 32px 20px 84px;
+    position: relative;
+    border-bottom: 2px solid var(--ink);
+  }
+  .eyebrow{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    color: var(--margin-red);
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  h1{
+    font-family: 'Special Elite', cursive;
+    font-size: 34px;
+    margin: 6px 0 4px;
+    color: var(--ink);
+    letter-spacing: 0.5px;
+  }
+  .sub{
+    font-size: 13.5px;
+    color: var(--ink-soft);
+  }
+  .register-no{
+    position:absolute;
+    top: 26px; right: 32px;
+    text-align:right;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+
+  .summary-row{
+    display:flex;
+    gap: 22px;
+    padding: 24px 32px 24px 84px;
+    align-items: center;
+    border-bottom: 2px dashed var(--line);
+  }
+  .gauge{
+    width: 92px; height: 92px;
+    border-radius: 50%;
+    position: relative;
+    flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    transform: rotate(-3deg);
+  }
+  .gauge svg{ position:absolute; top:0; left:0; }
+  .gauge-num{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size: 20px;
+    z-index:1;
+  }
+  .summary-text{ flex:1; }
+  .summary-text .label{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .summary-text .verdict{
+    font-size: 15px;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  .add-bar{
+    padding: 18px 32px 18px 84px;
+    display:flex; gap: 10px;
+    border-bottom: 2px solid var(--ink);
+    flex-wrap: wrap;
+  }
+  .add-bar input{
+    font-family:'Inter', sans-serif;
+    font-size: 14px;
+    padding: 9px 12px;
+    border: 1.5px solid var(--ink);
+    background: #fbf6e6;
+    border-radius: 3px;
+    color: var(--ink);
+  }
+  .add-bar input[type=text]{ flex:1; min-width: 160px; }
+  .add-bar input[type=number]{ width: 78px; }
+  .add-bar button{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size: 12.5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 9px 18px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .add-bar button:hover{ background: var(--margin-red); }
+  .add-bar button:active{ transform: scale(0.96); }
+
+  .subjects{ padding: 8px 32px 28px 84px; }
+  .row{
+    position: relative;
+    display:flex;
+    align-items:center;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .row:last-child{ border-bottom:none; }
+  .roll{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    width: 26px;
+    flex-shrink:0;
+  }
+  .name-block{ flex: 1; min-width: 140px; }
+  .name-block .name{ font-weight: 700; font-size: 15px; }
+  .name-block .meta{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+  .badge{
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size: 13px;
+    border: 2.5px solid;
+    transform: rotate(-6deg);
+    position:relative;
+  }
+  .badge.good{ color: var(--green-deep); border-color: var(--green); background: rgba(47,110,68,0.08); }
+  .badge.bad{ color: var(--red-deep); border-color: var(--red); background: rgba(161,51,51,0.08); }
+
+  .verdict-small{
+    font-size: 12px;
+    width: 150px;
+    flex-shrink: 0;
+    line-height:1.4;
+  }
+  .verdict-small b{ display:block; font-size: 12.5px; }
+  .verdict-small.good{ color: var(--green-deep); }
+  .verdict-small.bad{ color: var(--red-deep); }
+
+  .actions{ display:flex; gap:6px; flex-shrink:0; }
+  .stamp-btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 8px 10px;
+    border-radius: 3px;
+    border: 1.5px solid;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+  .stamp-btn.present{ color: var(--green-deep); border-color: var(--green); }
+  .stamp-btn.present:hover{ background: var(--green); color: #fff; }
+  .stamp-btn.absent{ color: var(--red-deep); border-color: var(--red); }
+  .stamp-btn.absent:hover{ background: var(--red); color: #fff; }
+  .del-btn{
+    background:none; border:none; color: var(--ink-soft); cursor:pointer;
+    font-size: 16px; padding: 4px 6px; opacity: 0.5;
+  }
+  .del-btn:hover{ opacity: 1; color: var(--red); }
+
+  .empty{
+    padding: 40px 0 20px;
+    text-align:center;
+    color: var(--ink-soft);
+    font-size: 14px;
+    font-style: italic;
+  }
+
+  .stamp-pop{
+    position: fixed;
+    pointer-events:none;
+    font-family:'Special Elite', cursive;
+    font-size: 26px;
+    font-weight: 700;
+    padding: 6px 16px;
+    border: 3px solid;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    opacity: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.85);
+  }
+  @keyframes stampSlam{
+    0%{ transform: scale(2.6) rotate(-14deg); opacity:0; }
+    35%{ transform: scale(1) rotate(-8deg); opacity: 1; }
+    75%{ transform: scale(1) rotate(-8deg); opacity: 1; }
+    100%{ transform: scale(1) rotate(-8deg); opacity: 0; }
+  }
+  .stamp-pop.play{ animation: stampSlam 0.9s ease forwards; }
+  .stamp-pop.present{ color: var(--green-deep); border-color: var(--green); }
+  .stamp-pop.absent{ color: var(--red-deep); border-color: var(--red); }
+
+  footer{
+    text-align:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #6b5f3f;
+    padding-top: 18px;
+    letter-spacing: 0.5px;
+  }
+
+  @media (max-width: 640px){
+    .sheet::before, .sheet::after{ left: 40px; }
+    header, .summary-row, .add-bar, .subjects{ padding-left: 48px; }
+    .register-no{ display:none; }
+    .row{ flex-wrap: wrap; }
+    .verdict-small{ width: 100%; order: 5; }
+  }
+
+  button:focus-visible, input:focus-visible{
+    outline: 2.5px solid var(--margin-red);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <header>
+    <div class="eyebrow">Semester Prototype — Working Demo</div>
+    <h1>Attendance Register</h1>
+    <div class="sub">Track every subject. Know exactly when you can bunk, and when you can't.</div>
+    <div class="register-no" id="dateBox"></div>
+  </header>
+
+  <div class="summary-row">
+    <div class="gauge" id="overallGauge">
+      <svg width="92" height="92" viewBox="0 0 92 92">
+        <circle cx="46" cy="46" r="40" fill="none" stroke="#00000014" stroke-width="8"/>
+        <circle id="overallArc" cx="46" cy="46" r="40" fill="none" stroke="#2f6e44" stroke-width="8"
+          stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"
+          transform="rotate(-90 46 46)"/>
+      </svg>
+      <div class="gauge-num" id="overallNum">—</div>
+    </div>
+    <div class="summary-text">
+      <div class="label">Overall Attendance</div>
+      <div class="verdict" id="overallVerdict">Add a subject to begin tracking.</div>
+    </div>
+  </div>
+
+  <div class="add-bar">
+    <input type="text" id="subjectName" placeholder="Subject name (e.g. DBMS, OS, CN)">
+    <input type="number" id="threshold" placeholder="Min %" value="75" min="1" max="100">
+    <button onclick="addSubject()">+ Add Subject</button>
+  </div>
+
+  <div class="subjects" id="subjectsList">
+    <div class="empty" id="emptyMsg">No subjects yet. Add your first one above ☝️</div>
+  </div>
+
+  <footer>Data lives for this session only · built as a design-thinking prototype</footer>
+</div>
+
+<script>
+let subjects = [];
+let rollCounter = 1;
+
+const dateBox = document.getElementById('dateBox');
+const today = new Date();
+dateBox.innerHTML = `REG. NO. ${String(today.getFullYear()).slice(2)}-${String(today.getMonth()+1).padStart(2,'0')}${String(today.getDate()).padStart(2,'0')}<br>${today.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'})}`;
+
+function calcStats(subj){
+  const held = subj.present + subj.absent;
+  const pct = held === 0 ? 100 : (subj.present / held) * 100;
+  const threshold = subj.threshold / 100;
+  let bunkable = 0, needed = 0;
+  if (held > 0) {
+    if (pct/100 >= threshold) {
+      bunkable = Math.max(0, Math.floor(subj.present / threshold - held));
+    } else {
+      const raw = (threshold * held - subj.present) / (1 - threshold);
+      needed = Math.max(0, Math.ceil(raw));
+    }
+  }
+  return { held, pct, bunkable, needed };
+}
+
+function addSubject(){
+  const nameInput = document.getElementById('subjectName');
+  const threshInput = document.getElementById('threshold');
+  const name = nameInput.value.trim();
+  const threshold = parseFloat(threshInput.value) || 75;
+  if (!name) { nameInput.focus(); return; }
+  subjects.push({ id: Date.now(), roll: rollCounter++, name, threshold, present: 0, absent: 0 });
+  nameInput.value = '';
+  render();
+}
+
+function mark(id, type, evt){
+  const subj = subjects.find(s => s.id === id);
+  if (!subj) return;
+  if (type === 'present') subj.present++; else subj.absent++;
+  popStamp(evt, type);
+  render();
+}
+
+function removeSubject(id){
+  subjects = subjects.filter(s => s.id !== id);
+  render();
+}
+
+function popStamp(evt, type){
+  const pop = document.createElement('div');
+  pop.className = `stamp-pop ${type}`;
+  pop.textContent = type === 'present' ? 'Present' : 'Absent';
+  const rect = evt.target.getBoundingClientRect();
+  pop.style.left = (rect.left - 20) + 'px';
+  pop.style.top = (rect.top - 46) + 'px';
+  document.body.appendChild(pop);
+  requestAnimationFrame(() => pop.classList.add('play'));
+  setTimeout(() => pop.remove(), 950);
+}
+
+function render(){
+  const list = document.getElementById('subjectsList');
+  const emptyMsg = document.getElementById('emptyMsg');
+
+  if (subjects.length === 0){
+    list.innerHTML = '<div class="empty" id="emptyMsg">No subjects yet. Add your first one above ☝️</div>';
+  } else {
+    list.innerHTML = subjects.map(s => {
+      const { held, pct, bunkable, needed } = calcStats(s);
+      const good = pct >= s.threshold;
+      let verdictHtml;
+      if (held === 0) {
+        verdictHtml = `<div class="verdict-small">No classes logged yet.</div>`;
+      } else if (good) {
+        verdictHtml = bunkable > 0
+          ? `<div class="verdict-small good"><b>Can skip ${bunkable}</b>and stay ≥ ${s.threshold}%</div>`
+          : `<div class="verdict-small good"><b>On the edge</b>skip one, drop below ${s.threshold}%</div>`;
+      } else {
+        verdictHtml = `<div class="verdict-small bad"><b>Attend next ${needed}</b>to reach ${s.threshold}%</div>`;
+      }
+      return `
+      <div class="row">
+        <div class="roll">${String(s.roll).padStart(2,'0')}</div>
+        <div class="name-block">
+          <div class="name">${escapeHtml(s.name)}</div>
+          <div class="meta">${held} held · ${s.present} present · ${s.absent} absent</div>
+        </div>
+        <div class="badge ${good ? 'good' : 'bad'}">${held === 0 ? '—' : Math.round(pct) + '%'}</div>
+        ${verdictHtml}
+        <div class="actions">
+          <button class="stamp-btn present" onclick="mark(${s.id}, 'present', event)">✓ Present</button>
+          <button class="stamp-btn absent" onclick="mark(${s.id}, 'absent', event)">✕ Absent</button>
+        </div>
+        <button class="del-btn" onclick="removeSubject(${s.id})" title="Remove subject">🗑</button>
+      </div>`;
+    }).join('');
+  }
+
+  // overall summary
+  const totalHeld = subjects.reduce((a,s) => a + s.present + s.absent, 0);
+  const totalPresent = subjects.reduce((a,s) => a + s.present, 0);
+  const overallPct = totalHeld === 0 ? 0 : (totalPresent / totalHeld) * 100;
+  const arc = document.getElementById('overallArc');
+  const circumference = 251.2;
+  const offset = totalHeld === 0 ? circumference : circumference - (overallPct/100)*circumference;
+  arc.setAttribute('stroke-dashoffset', offset);
+  arc.setAttribute('stroke', overallPct >= 75 || totalHeld === 0 ? '#2f6e44' : '#a13333');
+  document.getElementById('overallNum').textContent = totalHeld === 0 ? '—' : Math.round(overallPct) + '%';
+
+  const verdictEl = document.getElementById('overallVerdict');
+  if (totalHeld === 0){
+    verdictEl.textContent = 'Add a subject to begin tracking.';
+  } else if (overallPct >= 75){
+    verdictEl.textContent = `You're above the safe line across all subjects combined. Keep it there.`;
+  } else {
+    verdictEl.textContent = `You're below 75% overall — check which subject needs attention below.`;
+  }
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+render();
+</script>
+
+</body>
+</html>
